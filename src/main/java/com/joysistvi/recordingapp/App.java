@@ -1,23 +1,61 @@
 package com.joysistvi.recordingapp;
 
+import com.joysistvi.recordingapp.cliview.AlbumView;
 import com.joysistvi.recordingapp.cliview.ArtistView;
+import com.joysistvi.recordingapp.cliview.SongView;
 import com.joysistvi.recordingapp.config.DbConnection;
+import com.joysistvi.recordingapp.repository.AlbumRepository;
+import com.joysistvi.recordingapp.repository.AlbumRepositoryImpl;
 import com.joysistvi.recordingapp.repository.ArtistRepository;
 import com.joysistvi.recordingapp.repository.ArtistRepositoryImpl;
+import com.joysistvi.recordingapp.repository.SongRepository;
+import com.joysistvi.recordingapp.repository.SongRepositoryImpl;
+import com.joysistvi.recordingapp.service.AlbumService;
+import com.joysistvi.recordingapp.service.AlbumServiceImpl;
 import com.joysistvi.recordingapp.service.ArtistService;
 import com.joysistvi.recordingapp.service.ArtistServiceImpl;
-
+import com.joysistvi.recordingapp.service.SongService;
+import com.joysistvi.recordingapp.service.SongServiceImpl;
 import java.util.Scanner;
 
 public class App {
-
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        DbConnection db = new DbConnection();
-        ArtistRepository artistRepository = new ArtistRepositoryImpl(db);
+        DbConnection dbConnection = new DbConnection();
+
+        ArtistRepository artistRepository = new ArtistRepositoryImpl(dbConnection);
+        AlbumRepository albumRepository = new AlbumRepositoryImpl(dbConnection);
+        SongRepository songRepository = new SongRepositoryImpl(dbConnection);
+
         ArtistService artistService = new ArtistServiceImpl(artistRepository);
+        AlbumService albumService = new AlbumServiceImpl(albumRepository, artistRepository);
+        SongService songService = new SongServiceImpl(songRepository, albumRepository);
+
         ArtistView artistView = new ArtistView(artistService, scanner);
-        artistView.handleMenu();
+        AlbumView albumView = new AlbumView(albumService, scanner);
+        SongView songView = new SongView(songService, scanner);
+
+        while (true) {
+            System.out.println("\n=== RECORDING STUDIO APP ===");
+            System.out.println("1. Manage Artists");
+            System.out.println("2. Manage Albums");
+            System.out.println("3. Manage Songs");
+            System.out.println("0. Exit");
+            System.out.print("Choose an option: ");
+
+            String input = scanner.nextLine().trim();
+            switch (input) {
+                case "1" -> artistView.handleMenu();
+                case "2" -> albumView.handleMenu();
+                case "3" -> songView.handleMenu();
+                case "0" -> {
+                    System.out.println("Exiting application...");
+                    scanner.close();
+                    return;
+                }
+                default -> System.out.println("Invalid option. Please try again.");
+            }
+        }
     }
 }
 /*
