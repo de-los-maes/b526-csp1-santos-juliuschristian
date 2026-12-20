@@ -2,10 +2,9 @@ package com.joysistvi.recordingapp.service;
 
 import com.joysistvi.recordingapp.model.User;
 import com.joysistvi.recordingapp.repository.UserRepository;
+import java.util.ArrayList;
+import java.util.List;
 import org.mindrot.jbcrypt.BCrypt;
-
-import java.sql.SQLException;
-import java.util.Optional;
 
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
@@ -15,89 +14,119 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public boolean register(String username, String password, String email, String role) {
-        String cleanUsername = username == null ? "" : username.trim();
-        String cleanEmail = email == null ? "" : email.trim();
-        String cleanRawPassword = password == null ? "" : password.trim();
-        String cleanRole = (role == null || role.trim().isEmpty()) ? "USER" : role.trim().toUpperCase();
-
-        // Guard clauses / early exit
-        if (cleanUsername.isEmpty()) {
-            System.out.println("\nValidation Error: Username is required.");
-            return false;
-        }
-        if (cleanEmail.isEmpty() || !cleanEmail.contains("@")) {
-            System.out.println("\nValidation Error: Valid email is required.");
-            return false;
-        }
-        if (cleanRawPassword.length() < 6) {
-            System.out.println("\nValidation Error: Password must be at least 6 characters.");
-            return false;
-        }
-
-        try {
-            if (userRepository.findByUsername(cleanUsername).isPresent()) {
-                System.out.println("\nValidation Error: Username already exists.");
-                return false;
-            }
-
-            String hashedPassword = BCrypt.hashpw(cleanRawPassword, BCrypt.gensalt());
-            User newUser = new User(cleanUsername, hashedPassword, cleanEmail, cleanRole);
-            return userRepository.save(newUser);
-        } catch (SQLException e) {
-            System.out.println("Service Error (register): " + e.getMessage());
-            return false;
-        }
+    public List<User> getAllActiveUsers() {
+        return userRepository.findAllActive();
     }
 
     @Override
-    public boolean createUser(String username, String password, String email) {
-        return false;
+    public List<User> getAllArchivedUsers() {
+        return userRepository.findAllArchived();
     }
 
     @Override
-    public Optional<User> login(String username, String password) {
-        String cleanUsername = username == null ? "" : username.trim();
-        String cleanRawPassword = password == null ? "" : password.trim();
-
-        if (cleanUsername.isEmpty() || cleanRawPassword.isEmpty()) {
-            System.out.println("\nValidation Error: Username and password are required.");
-            return Optional.empty();
+    public boolean createUser(String username, String rawPassword, String email) {
+        if (!isValidUserProfile(username, email)) {
+            return false;
+        }
+        if (rawPassword == null || rawPassword.trim().length() < 6) {
+            System.out.println("Validation Error: Password must be at least 6 characters.");
+            return false;
+        }
+        if (userRepository.findByUsername(username.trim()) != null) {
+            System.out.println("Validation Error: Username already exists.");
+            return false;
         }
 
-        try {
-            Optional<User> found = userRepository.findByUsername(cleanUsername);
-            if (found.isEmpty()) {
-                System.out.println("\nInvalid username or password.");
-                return Optional.empty();
-            }
-
-            User user = found.get();
-            if (BCrypt.checkpw(cleanRawPassword, user.getPassword())) {
-                return Optional.of(user);
-            }
-
-            System.out.println("\nInvalid username or password.");
-            return Optional.empty();
-        } catch (SQLException e) {
-            System.out.println("Service Error (login): " + e.getMessage());
-            return Optional.empty();
-        }
+        String hashedPassword = BCrypt.hashpw(rawPassword, BCrypt.gensalt());
+        User user = new User(username.trim(), hashedPassword, email.trim(), "USER");
+        return userRepository.save(user);
     }
 
     @Override
-    public Optional<User> findByUsername(String username) {
-        String cleanUsername = username == null ? "" : username.trim();
-        if (cleanUsername.isEmpty()) {
+    public boolean updateUser(int id, String username, String email) {
+        if (id <= 0) {
+            System.out.println("Validation Error: User ID must be greater than 0.");
+            return false;
+        }
+        if (!isValidUserProfile(username, email)) {
+            return false;
+        }
+
+        User user = new User(id, username.trim(), null, email.trim(), null);
+        return userRepository.update(user);
+    }
+
+    @Override
+    public boolean deleteUser(int id) {
+        if (id <= 0) {
+            System.out.println("Validation Error: User ID must be greater than 0.");
+            return false;
+        }
+        return userRepository.deleteById(id);
+    }
+
+    @Override
+    public boolean archiveUser(int id) {
+        if (id <= 0) {
+            System.out.println("Validation Error: User ID must be greater than 0.");
+            return false;
+        }
+        return userRepository.archiveById(id);
+    }
+
+    @Override
+    public boolean restoreUser(int id) {
+        if (id <= 0) {
+            System.out.println("Validation Error: User ID must be greater than 0.");
+            return false;
+        }
+        return userRepository.restoreById(id);
+    }
+
+    @Override
+    public List<User> searchUsers(String keyword) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            System.out.println("Validation Error: Search keyword cannot be blank.");
+            return new ArrayList<>();
+        }
+        return userRepository.searchByUsername(keyword.trim());
+    }
+
+    @Override
+    public User loginUser(String username, String rawPassword) {
+        if (username == null || username.trim().isEmpty() || rawPassword == null || rawPassword.isEmpty()) {
+            System.out.println("Validation Error: Username and password are required.");
+            return null;
+        }
+
+        User existing = userRepository.findByUsername(username.trim());
+        if (existing == null || existing.getPassword() == null) {
+            return null;
+        }
+
+        if (BCrypt.checkpw(rawPassword, existing.getPassword())) {
+            return existing;
+        }
+        return null;
+    }
+
+    @Override
+    public User findById(int id) {
+        if (id <= 0) {
+            return null;
+        }
+        return userRepository.findById(id);
+    }
+
+    private boolean isValidUserProfile(String username, String email) {
+        if (username == null || username.trim().isEmpty()) {
             System.out.println("Validation Error: Username cannot be blank.");
-            return Optional.empty();
+            return false;
         }
-
-        try {
-            return userRepository.findByUsername(cleanUsername);
-        } catch (SQLException e) {
-            System.out.println("Service Error (findByUsername): " + e.getMessage());
-            return Optional.empty();
+        if (email == null || email.trim().isEmpty() || !email.contains("@") || !email.contains(".")) {
+            System.out.println("Validation Error: Please enter a valid email address.");
+            return false;
         }
+        return true;
     }
 }

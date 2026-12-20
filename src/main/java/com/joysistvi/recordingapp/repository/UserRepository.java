@@ -1,10 +1,18 @@
 package com.joysistvi.recordingapp.repository;
 
 import com.joysistvi.recordingapp.model.User;
-import java.sql.SQLException;
-import java.util.Optional;
+
+import java.util.List;
 
 public interface UserRepository {
-    boolean save(User user) throws SQLException;
-    Optional<User> findByUsername(String username) throws SQLException;
+    List<User> findAllActive();
+    List<User> findAllArchived();
+    User findByUsername(String username);
+    boolean save(User user);
+    boolean update(User user);
+    boolean deleteById(int id);
+    boolean archiveById(int id);
+    boolean restoreById(int id);
+    List<User> searchByUsername(String keyword);
+    User findById(int id);
 }

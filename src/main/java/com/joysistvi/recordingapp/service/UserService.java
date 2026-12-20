@@ -1,11 +1,17 @@
 package com.joysistvi.recordingapp.service;
 
 import com.joysistvi.recordingapp.model.User;
-import java.util.Optional;
+import java.util.List;
 
 public interface UserService {
-    boolean register(String username, String password, String email, String role);
-    boolean createUser(String username, String password, String email);
-    Optional<User> login(String username, String password);
-    Optional<User> findByUsername(String username);
+    List<User> getAllActiveUsers();
+    List<User> getAllArchivedUsers();
+    boolean createUser(String username, String rawPassword, String email);
+    boolean updateUser(int id, String username, String email);
+    boolean deleteUser(int id);
+    boolean archiveUser(int id);
+    boolean restoreUser(int id);
+    List<User> searchUsers(String keyword);
+    User loginUser(String username, String rawPassword);
+    User findById(int id);
 }
