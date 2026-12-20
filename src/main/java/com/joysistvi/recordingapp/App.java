@@ -3,19 +3,13 @@ package com.joysistvi.recordingapp;
 import com.joysistvi.recordingapp.cliview.AlbumView;
 import com.joysistvi.recordingapp.cliview.ArtistView;
 import com.joysistvi.recordingapp.cliview.SongView;
+import com.joysistvi.recordingapp.cliview.UserView;
 import com.joysistvi.recordingapp.config.DbConnection;
-import com.joysistvi.recordingapp.repository.AlbumRepository;
-import com.joysistvi.recordingapp.repository.AlbumRepositoryImpl;
-import com.joysistvi.recordingapp.repository.ArtistRepository;
-import com.joysistvi.recordingapp.repository.ArtistRepositoryImpl;
-import com.joysistvi.recordingapp.repository.SongRepository;
-import com.joysistvi.recordingapp.repository.SongRepositoryImpl;
-import com.joysistvi.recordingapp.service.AlbumService;
-import com.joysistvi.recordingapp.service.AlbumServiceImpl;
-import com.joysistvi.recordingapp.service.ArtistService;
-import com.joysistvi.recordingapp.service.ArtistServiceImpl;
-import com.joysistvi.recordingapp.service.SongService;
-import com.joysistvi.recordingapp.service.SongServiceImpl;
+import com.joysistvi.recordingapp.model.User;
+import com.joysistvi.recordingapp.repository.*;
+import com.joysistvi.recordingapp.service.*;
+
+import java.util.Optional;
 import java.util.Scanner;
 
 public class App {
@@ -34,6 +28,17 @@ public class App {
         ArtistView artistView = new ArtistView(artistService, scanner);
         AlbumView albumView = new AlbumView(albumService, scanner);
         SongView songView = new SongView(songService, scanner);
+
+        UserRepository userRepository = new UserRepositoryImpl(dbConnection);
+        UserService userService = new UserServiceImpl(userRepository);
+        UserView userView = new UserView(userService, scanner);
+
+        Optional<User> currentUser = userView.handleAuthMenu();
+        if (currentUser.isEmpty()) {
+            System.out.println("Exiting application...");
+            scanner.close();
+            return;
+        }
 
         while (true) {
             System.out.println("\n=== RECORDING STUDIO APP ===");
