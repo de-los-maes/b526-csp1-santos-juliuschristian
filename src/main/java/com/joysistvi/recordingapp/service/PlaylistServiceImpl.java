@@ -35,9 +35,8 @@ public class PlaylistServiceImpl implements PlaylistService {
 
     @Override
     public boolean createPlaylist(String name, int userId) {
-        String cleanName = name == null ? "" : name.trim();
-        if (cleanName.isEmpty()) {
-            System.out.println("Validation Error: Playlist name is required.");
+        if (isBlank(name)) {
+            System.out.println("Validation Error: Playlist name cannot be blank.");
             return false;
         }
         if (userId <= 0) {
@@ -45,7 +44,7 @@ public class PlaylistServiceImpl implements PlaylistService {
             return false;
         }
         try {
-            return playlistRepository.save(new Playlist(cleanName, userId, false));
+            return playlistRepository.save(new Playlist(name.trim(), userId, false));
         } catch (SQLException e) {
             System.out.println("Service Error (createPlaylist): " + e.getMessage());
             return false;
@@ -54,13 +53,12 @@ public class PlaylistServiceImpl implements PlaylistService {
 
     @Override
     public boolean updatePlaylist(int id, String name, int userId) {
-        String cleanName = name == null ? "" : name.trim();
         if (id <= 0) {
             System.out.println("Validation Error: Playlist ID must be greater than 0.");
             return false;
         }
-        if (cleanName.isEmpty()) {
-            System.out.println("Validation Error: Playlist name is required.");
+        if (isBlank(name)) {
+            System.out.println("Validation Error: Playlist name cannot be blank.");
             return false;
         }
         if (userId <= 0) {
@@ -68,7 +66,7 @@ public class PlaylistServiceImpl implements PlaylistService {
             return false;
         }
         try {
-            return playlistRepository.update(new Playlist(id, cleanName, userId, false));
+            return playlistRepository.update(new Playlist(id, name.trim(), userId, false));
         } catch (SQLException e) {
             System.out.println("Service Error (updatePlaylist): " + e.getMessage());
             return false;
@@ -119,13 +117,12 @@ public class PlaylistServiceImpl implements PlaylistService {
 
     @Override
     public List<Playlist> searchPlaylists(String keyword) {
-        String cleanKeyword = keyword == null ? "" : keyword.trim();
-        if (cleanKeyword.isEmpty()) {
-            System.out.println("Validation Error: Search keyword is required.");
+        if (isBlank(keyword)) {
+            System.out.println("Validation Error: Search keyword cannot be blank.");
             return List.of();
         }
         try {
-            return playlistRepository.searchByName(cleanKeyword);
+            return playlistRepository.searchByName(keyword.trim());
         } catch (SQLException e) {
             System.out.println("Service Error (searchPlaylists): " + e.getMessage());
             return List.of();
@@ -172,5 +169,9 @@ public class PlaylistServiceImpl implements PlaylistService {
             System.out.println("Service Error (removeSongFromPlaylist): " + e.getMessage());
             return false;
         }
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 }

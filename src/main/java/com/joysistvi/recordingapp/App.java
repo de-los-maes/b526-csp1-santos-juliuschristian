@@ -103,7 +103,7 @@ public class App {
             System.out.println("\n=== USER DASHBOARD ===");
             System.out.println("1. Browse Artists, Albums, Songs");
             System.out.println("2. Search Songs");
-            System.out.println("3. Manage Playlist");
+            System.out.println("3. Playlist Management");
             System.out.println("4. Add / Remove Songs in Playlist");
             System.out.println("0. Logout");
 
