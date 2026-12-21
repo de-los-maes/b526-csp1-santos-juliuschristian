@@ -22,6 +22,11 @@ public class App {
     private final SongView songView;
     private final PlaylistView playlistView;
 
+    private void clearScreen() {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
+    }
+
     public App(
             Scanner scanner,
             UserView userView,
@@ -92,6 +97,7 @@ public class App {
                 userDashboard(currentUser);
             }
 
+            clearScreen();
             System.out.println("\nLogged out " + currentUser.getUsername() + ".");
             pressEnterToContinue();
         }
@@ -103,7 +109,7 @@ public class App {
             System.out.println("\n=== USER DASHBOARD ===");
             System.out.println("1. Browse Artists, Albums, Songs");
             System.out.println("2. Search Songs");
-            System.out.println("3. Playlist Management");
+            System.out.println("3. Manage Playlist");
             System.out.println("4. Add / Remove Songs in Playlist");
             System.out.println("0. Logout");
 
@@ -144,7 +150,7 @@ public class App {
             System.out.println("2. Artists Management");
             System.out.println("3. Albums Management");
             System.out.println("4. Users Management");
-            System.out.println("0. Back");
+            System.out.println("0. Logout");
 
             int choice = promptForInt("Choice: ");
 
@@ -166,6 +172,7 @@ public class App {
                     userView.handleMenu();
                 }
                 case 0 -> {
+                    clearScreen();
                     return;
                 }
                 default -> {
@@ -177,44 +184,46 @@ public class App {
     }
 
     private void browseCatalog() {
-        clearScreen();
-        System.out.println("\n=== BROWSE CATALOG ===");
-        System.out.println("1. View Artists");
-        System.out.println("2. View Albums");
-        System.out.println("3. View Songs");
-        System.out.println("0. Back");
+        while (true) {
+            clearScreen();
+            System.out.println("\n=== BROWSE CATALOG ===");
+            System.out.println("1. View Artists");
+            System.out.println("2. View Albums");
+            System.out.println("3. View Songs");
+            System.out.println("0. Back");
 
-        int choice = promptForInt("Choice: ");
+            int choice = promptForInt("Choice: ");
 
-        switch (choice) {
-            case 1 -> {
-                clearScreen();
-                artistView.displayAllArtists();
-                pressEnterToContinue();
-            }
-            case 2 -> {
-                clearScreen();
-                albumView.displayAllAlbums();
-                pressEnterToContinue();
-            }
-            case 3 -> {
-                clearScreen();
-                songView.displayAllSongs();
-                pressEnterToContinue();
-            }
-            case 0 -> {
-                return;
-            }
-            default -> {
-                System.out.println("Invalid Choice: Please try again.");
-                pressEnterToContinue();
+            switch (choice) {
+                case 1 -> {
+                    clearScreen();
+                    artistView.displayAllArtists();
+                    pressEnterToContinue();
+                }
+                case 2 -> {
+                    clearScreen();
+                    albumView.displayAllAlbums();
+                    pressEnterToContinue();
+                }
+                case 3 -> {
+                    clearScreen();
+                    songView.displayAllSongs();
+                    pressEnterToContinue();
+                }
+                case 0 -> {
+                    return;
+                }
+                default -> {
+                    System.out.println("Invalid Choice: Please try again.");
+                    pressEnterToContinue();
+                }
             }
         }
     }
 
     private User showAuthMenuAndAuthenticate() {
-        clearScreen();
         while (true) {
+            clearScreen();
             System.out.println("\n=== RECORDING STUDIO APP ===");
             System.out.println("1. Login");
             System.out.println("2. Register Account");
@@ -224,6 +233,7 @@ public class App {
 
             switch (choice) {
                 case 1 -> {
+                    clearScreen();
                     User loggedInUser = userView.promptLogin();
                     if (loggedInUser != null) {
                         return loggedInUser;
@@ -231,6 +241,7 @@ public class App {
                     pressEnterToContinue();
                 }
                 case 2 -> {
+                    clearScreen();
                     userView.promptCreateUser();
                     pressEnterToContinue();
                 }
@@ -260,10 +271,5 @@ public class App {
                 System.out.println("Invalid input. Please enter a valid number.");
             }
         }
-    }
-
-    private void clearScreen() {
-        System.out.print("\033[H\033[2J");
-        System.out.flush();
     }
 }
