@@ -31,3 +31,27 @@ b526-csp1-santos-juliuschristian/
     ├── repository/
     ├── service/
     └── cliview/
+
+Database Design
+* Schema script location: studio_db.sql (root folder).
+
+* Core tables: users, artists, albums, songs, playlists (includes is_archived), and playlist_songs (playlist_id, song_id).
+
+Getting Started & Running the App
+* Create the MySQL database and studio_db.sql
+
+* Update database credentials in DbConnection if needed.
+
+* Press Alt + F12 to run Intellij Terminal.
+
+* Run: mvn compile
+
+Design Decisions
+* Kept business validation and blank-name/keyword guards in the service layer.
+
+* Used a junction table (playlist_songs) for many-to-many playlist-song associations.
+
+* Separated ADMIN and USER flows so regular users cannot access admin management menus.
+
+Author
+Julius Christian N. Santos
