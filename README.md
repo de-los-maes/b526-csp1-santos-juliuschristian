@@ -134,7 +134,7 @@ Make sure the following are installed and configured:
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/de-los-maes/b526-csp1-santos-juliuschristian
 ```
 
 Navigate to the project directory:
