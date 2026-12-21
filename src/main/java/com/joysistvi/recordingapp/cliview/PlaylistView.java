@@ -44,6 +44,10 @@ public class PlaylistView {
         }
     }
 
+    public void handleMenu() {
+        handleMenu(0);
+    }
+
     public void handleManageSongsInPlaylist(int currentUserId) {
         while (true) {
             System.out.println("\n=== MANAGE SONGS IN PLAYLIST ===");
